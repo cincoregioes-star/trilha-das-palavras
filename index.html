@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trilha das Palavras</title>
+<meta name="claude:search" content="Jogo de palavras empilhadas em português, no estilo CodyCross: todas as palavras têm o mesmo tamanho e cada acerto envia letras para as outras linhas. Tem quatro ajudantes, moedas e um modo professor para criar fases com palavras e dicas próprias.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{background:linear-gradient(#2a1b63,#14103a) fixed;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:8px 6px 16px;--c:44px}
+button,input,textarea{font:inherit}
+button{border:0;cursor:pointer;color:inherit;touch-action:manipulation}
+header{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:auto;gap:6px}
+header b{color:#ffd35a;font-size:1.05rem}
+.p{background:#3b2c82;border-radius:20px;padding:6px 12px;font-weight:700;font-size:.9rem}
+#g{position:relative;margin:8px auto;width:max-content;max-height:46vh;overflow-y:auto;padding:5px;background:#3a3490;border-radius:12px}
+.r{display:flex;gap:3px;margin-bottom:5px}
+.k{width:var(--c);height:calc(var(--c)*1.1);border-radius:8px;background:#fff0e4;color:#2b1470;font-weight:900;font-size:calc(var(--c)*.6);box-shadow:0 4px 0 #e07a6a;transition:background .2s}
+.sel{background:#ffd27a}
+.cur{outline:3px solid #31d7ff}
+.done{background:#8ff0b0;box-shadow:0 4px 0 #2b9a5c}
+.k.sec{background:#ffd9f1;box-shadow:0 4px 0 #c04fa0,inset 0 0 0 3px #ff4fc3}
+.k.sec.done{background:#ffb6ea}
+#vd{color:#ff9ee0;font-weight:700;font-size:.9rem;margin-top:6px}
+.pop{animation:pop .5s}
+@keyframes pop{40%{transform:translateY(-10px) scale(1.18);box-shadow:0 0 20px 8px #fff3a0}}
+.fly{position:fixed;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;color:#2b1470;font-weight:900;font-size:24px;box-shadow:0 0 16px 6px #fff3a0;pointer-events:none;z-index:5}
+.bad{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#h{display:flex;gap:6px;justify-content:center;max-width:520px;margin:auto}
+#h button{flex:1;background:#3b2c82;border-radius:12px;padding:6px 2px;font-size:.72rem;font-weight:700;line-height:1.3}
+#h span{display:block;font-size:1.35rem}
+#h button:disabled{opacity:.4}
+#h button.lock span{filter:grayscale(1)}
+#d{display:flex;align-items:center;gap:6px;max-width:520px;margin:8px auto;background:#2440b8;border-radius:14px;padding:6px}
+#d p{flex:1;font-size:1.05rem;font-weight:700;min-height:48px;display:flex;align-items:center;justify-content:center}
+#d button{background:none;color:#ffd35a;font-size:1.5rem;padding:8px}
+#t{max-width:520px;margin:auto}
+#t div{display:flex;gap:4px;justify-content:center;margin-bottom:5px}
+#t button{flex:1;max-width:48px;height:46px;border-radius:8px;background:#5a46b8;font-weight:800;font-size:1.05rem}
+.m{position:fixed;inset:0;background:#0b0826ee;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.m[hidden]{display:none}
+.m form,.m section{background:#2a1f66;border-radius:16px;padding:16px;width:100%;max-width:440px;margin:auto}
+.m input,.m textarea{width:100%;margin:6px 0 10px;padding:9px;border-radius:8px;border:0;font-size:16px}
+.big{background:#ffd35a;color:#22104f;font-weight:900;border-radius:12px;padding:11px 16px;margin:5px 3px}
+#erro{color:#ffb0b0;font-size:.9rem;min-height:1.2em}
+
+body{background:#2a1b63 url(img/fundo.webp) center top/cover fixed}
+header b{background:#22104fd9;border-radius:14px;padding:5px 10px;display:flex;align-items:center;gap:6px}
+header b{font-size:.95rem}header b img{width:26px;height:26px;border-radius:22%}
+.p{display:flex;align-items:center;gap:5px}.p img{height:30px}
+#vd{background:#22104fd9;border-radius:12px;width:max-content;max-width:100%;margin:6px auto 0;padding:3px 10px}
+#g{border:20px solid transparent;border-image:url(img/moldura.webp) 100 fill stretch;background:none;padding:2px;border-radius:0;max-height:calc(100vh - 500px);min-height:190px;scrollbar-width:none}
+#g::-webkit-scrollbar{display:none}
+.r{margin-bottom:3px}
+.k,.k.sec,.done,.k.sec.done,.sel{background:url(img/card.webp) center/100% 100% no-repeat;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center;height:calc(var(--c)*1.2);padding-bottom:4px}
+.sel{background-image:url(img/card-sel.webp)}
+.k.sec{background-image:url(img/card-sec.webp)}
+.done{background-image:url(img/card-ok.webp)}
+.k.sec.done{background-image:url(img/card-sec.webp);filter:drop-shadow(0 0 5px #8ff0b0)}
+.cur{outline:3px solid #31d7ff;outline-offset:-2px;border-radius:8px}
+.k img,.fly img{height:58%;max-width:92%;object-fit:contain;pointer-events:none}
+.fly{background:url(img/card-sel.webp) center/100% 100%}
+#h button{background:#22104fe6}
+#h img{height:46px;width:100%;object-fit:contain;display:block}
+#h small img{height:14px;width:14px;display:inline-block;vertical-align:-2px}
+#h button.lock .m2{filter:grayscale(1)}
+#d{background:url(img/faixa.webp) center/100% 100% no-repeat;border-radius:0;padding:8px 22px;min-height:80px}
+#d p{font-size:.98rem}
+#d button{padding:2px;width:40px;flex:none}#d button img{width:36px;display:block}
+#ant img{transform:scaleX(-1)}
+#t button{background:url(img/tecla.webp) center/100% 100% no-repeat;border-radius:0;display:flex;align-items:center;justify-content:center;padding:0 0 5px}
+#t button img{height:22px;max-width:80%;object-fit:contain}
+#t button.del{background-image:url(img/apagar.webp);padding:0}
+.premio{display:flex;justify-content:center;align-items:flex-end;gap:6px}.premio img{width:46%;max-height:170px;object-fit:contain}
+.fx{position:fixed;left:0;top:0;pointer-events:none;z-index:9}
+.k.laser{animation:lz .6s ease-out;position:relative;z-index:2}
+@keyframes lz{30%{filter:brightness(1.7) drop-shadow(0 0 10px #ff4fc3) drop-shadow(0 0 18px #6ff6ff);transform:scale(1.18)}}
+#som{font-size:1.1rem;padding:5px 8px}
+#cf input{width:100%;accent-color:#ffd25a;height:32px}#cf h3{margin:14px 0 6px}
+html,body{height:100%;overflow:hidden}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:4px 6px}
+body>header,#vd,#g,#d,#t,#h{width:100%;flex:none}
+#vd{order:1;margin:3px auto 0;width:max-content;font-size:.8rem;line-height:1.2}
+#g{order:2;width:max-content;margin:4px auto;border-width:16px;min-height:0}
+#d{order:3;margin:0 auto 4px;min-height:clamp(46px,8vh,72px);padding:4px 20px}
+#t{order:4;margin:0 auto}#h{order:5;margin:2px auto 0}
+header{width:100%;flex:none;margin:0 auto}header b{min-width:0;line-height:1.15}@media (max-width:370px){header{gap:3px}header b img{display:none}.p{padding:5px 8px}}
+.p img{height:24px}
+.r{margin-bottom:2px}
+.k,.k.sec,.done,.k.sec.done,.sel{height:var(--h,40px);padding-bottom:2px}
+#d p{min-height:0;font-size:.9rem;line-height:1.2}
+#t div{margin-bottom:3px}
+#t button{height:clamp(32px,5.8vh,48px)}
+#t button img{height:clamp(17px,2.8vh,22px)}
+#h button{padding:3px 2px;font-size:.66rem;line-height:1.2}
+#h img{height:clamp(20px,4.4vh,42px)}
+#h br{line-height:0}
+@media (max-height:620px){#h img.m2{height:18px}#d button img{width:28px}.p{padding:4px 9px}}
+#aviso{order:6;flex:none;width:max-content;max-width:100%;margin:3px auto 0;background:#22104fd9;border-radius:10px;padding:2px 10px;color:#ffd35a;font-size:.74rem;font-weight:700}
+#abre{cursor:pointer}#mp{padding:0;background:#140a33}#mp[hidden]{display:none}
+#lm{position:relative;width:min(100vw,calc(100dvh*768/1376));aspect-ratio:768/1376;margin:auto;background:url(img/mapa.webp) center/100% 100%;container-type:inline-size}
+.fz{position:absolute;transform:translate(-50%,-50%);width:14cqw;height:11cqw;padding:0;border:0;border-radius:50%;background:none;color:#fff;font-family:inherit;cursor:pointer}
+.fz b{font-size:7cqw;text-shadow:0 2px 3px #000,0 0 6px #3a1c00}
+.fz span{position:absolute;left:50%;top:92%;transform:translateX(-50%);white-space:nowrap;background:#22104fdd;border-radius:8px;padding:.3cqw 1.6cqw;font-size:3.4cqw;font-weight:700}
+.fz img{position:absolute;width:7cqw;right:-2cqw;top:-3cqw}
+.fz.atual{box-shadow:0 0 0 1cqw #ffd35a,0 0 4cqw #fff}
+#fmp{position:fixed;top:8px;right:8px;cursor:pointer}
+button#aviso{border:2px solid #ffd35a66;font-family:inherit;cursor:pointer;padding:3px 14px}
+#al section{max-height:92dvh;overflow:auto}#al[hidden],#zm[hidden]{display:none}
+#breve{color:#ffd35a;font-weight:700;margin:4px 0}
+#la{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.fg{background:#ffffff14;border:2px dashed #ffffff44;border-radius:12px;padding:4px;color:#fff;font-family:inherit}
+.fg.ok{border:2px solid #ffd35a;cursor:pointer}
+.fg>img,.fg em{display:flex;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-style:normal;font-size:.78rem}
+.fg em img{width:28px}.fg span{display:block;font-size:.78rem;font-weight:700;padding:3px 0}
+#capa{position:relative;width:min(84vw,calc(84dvh*600/804),420px);aspect-ratio:600/804;margin:auto;background:url(img/capa.webp) center/cover;border-radius:14px}
+#capa[hidden],#pag[hidden]{display:none}
+#capa h2{position:absolute;top:7%;left:0;right:0;margin:0;color:#2b1466;font-size:2rem;line-height:1.1;text-align:center;text-shadow:0 2px 0 #fff}
+#capa .big{position:absolute;top:25%;left:50%;transform:translateX(-50%);white-space:nowrap}
+#zm{z-index:30}#zi{max-width:100%;max-height:92dvh;border-radius:14px}
+</style></head><body>
+<header><button class="p" id="prof"><img src="img/coruja.webp" alt="">Professor</button><b id="abre" role="button" tabindex="0" aria-label="abrir o mapa"><img src="img/icone.webp" alt=""><span id="titulo"></span><small>🗺️</small></b><button class="p" id="som" aria-label="som e volume">🔊</button><span class="p" id="bolsa" aria-label="moedas"><img src="img/moeda.webp" alt=""><span id="moedas"></span></span></header>
+<p id="vd"></p>
+<div id="g"></div>
+<div id="h"></div>
+<div id="d"><button id="ant" aria-label="dica anterior"><img src="img/seta.webp" alt=""></button><p id="dica" aria-live="polite"></p><button id="prox" aria-label="próxima dica"><img src="img/seta.webp" alt=""></button></div>
+<div id="t"></div>
+<button id="aviso">📒 Álbum de figurinhas <span id="qt"></span></button>
+<div class="m" id="cf" hidden><section><h2>Som</h2><h3>Música de fundo</h3><button class="big" id="bm"></button><input type="range" id="vm" min="0" max="100" aria-label="volume da música"><h3>Efeitos</h3><button class="big" id="be"></button><input type="range" id="ve" min="0" max="100" aria-label="volume dos efeitos"><div id="creditos-audio" style="font-size:12px;color:#d9d2ff;text-align:center;padding:10px 14px;margin:12px 0;border-top:1px solid #ffffff33">Faixa: <strong>Brisa das Letras</strong> — Trilha sonora: gerada por IA (assistência de áudio) — curadoria e integração: Carlos Tavares.</div>
+<button class="big" id="fcf">Fechar</button></section></div>
+<div class="m" id="fim" hidden><section><div class="premio"><img src="img/trofeu.webp" alt=""><img src="img/jangada.webp" alt="" id="jg"></div><h2>Fase completa!</h2><p>Você acertou todas as palavras.</p><h2 id="sw"></h2><p style="color:#ffd35a;font-weight:700;margin:6px 0">📒 Em breve: o álbum de figurinhas vai evoluir!</p><button class="big" id="seg">Próxima fase</button> <button class="big" id="rep">Jogar de novo</button></section></div>
+<div class="m" id="mp" hidden><div id="lm" role="dialog" aria-label="Mapa das fases"></div><button class="p" id="fmp" aria-label="fechar o mapa">✕</button></div>
+<div class="m" id="al" hidden><section><div id="capa"><h2>Álbum de<br>Beberibe</h2><button class="big" id="abrir">Abrir o álbum</button></div><div id="pag"><h2>Álbum de Beberibe</h2><p id="breve">Em breve: o álbum de figurinhas vai evoluir!</p><div id="la"></div><button class="big" id="fal">Fechar</button></div></section></div>
+<div class="m" id="zm" hidden><img id="zi" alt=""></div>
+<div class="m" id="pm" hidden><form id="f">
+<h2>Criar fase</h2>
+<p>Nome do tema</p><input id="nome" maxlength="24" required>
+<p>Palavra na vertical (opcional)</p><input id="vert" maxlength="10">
+<p>Uma por linha: PALAVRA = dica<br><small>Todas com a mesma quantidade de letras (4 a 10)</small></p><textarea id="lista" rows="8" required></textarea>
+<div id="erro"></div>
+<button class="big">Gerar fase</button><button type="button" class="big" id="orig">Fase de Beberibe</button><button type="button" class="big" id="fecha">Fechar</button>
+</form></div>
+<script>
+const $=i=>document.getElementById(i);
+let ac,ganho,ganhoM,pend=0;
+let cfg={mus:true,ef:true,vm:35,ve:80};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem("trilha-som")))}catch(e){}
+const musica=new Audio("som/fundo.mp3");musica.loop=true;musica.preload="auto";
+const NOMES=["tecla","estrelas","moeda","laser","erro","vitoria"],buf={},el={};
+NOMES.forEach(n=>{el[n]=new Audio("som/"+n+".mp3");el[n].preload="auto"});
+function aplica(){
+  if(ganho)ganho.gain.value=cfg.ef?cfg.ve/100:0;
+  if(ganhoM)ganhoM.gain.value=cfg.vm/100;else musica.volume=cfg.vm/100;
+  if(cfg.mus&&!document.hidden){if(ac)musica.play().catch(()=>{})}else musica.pause();
+  $("som").textContent=cfg.mus||cfg.ef?"🔊":"🔇";
+  $("bm").textContent=cfg.mus?"Ligada":"Desligada";$("be").textContent=cfg.ef?"Ligados":"Desligados";
+  try{localStorage.setItem("trilha-som",JSON.stringify(cfg))}catch(e){}
+}
+function audio(){
+  try{
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();ganho=ac.createGain();ganho.connect(ac.destination);
+      ganhoM=ac.createGain();ganhoM.connect(ac.destination);ac.createMediaElementSource(musica).connect(ganhoM);musica.volume=1;
+      NOMES.forEach(n=>fetch("som/"+n+".mp3").then(r=>r.arrayBuffer()).then(d=>ac.decodeAudioData(d)).then(x=>buf[n]=x).catch(()=>{}));
+      aplica()}
+    if(ac.state=="suspended")ac.resume();
+    if(cfg.mus&&musica.paused)musica.play().catch(()=>{});
+  }catch(e){}
+}
+["pointerdown","touchend","keydown","click"].forEach(t=>addEventListener(t,audio));
+document.addEventListener("visibilitychange",()=>{if(ac)aplica()});
+function toca(n){
+  if(!cfg.ef||!ac)return;
+  if(buf[n]){const f=ac.createBufferSource();f.buffer=buf[n];f.connect(ganho);f.start()}
+  else{const a=el[n].cloneNode();a.volume=cfg.ve/100;a.play().catch(()=>{})}
+}
+const som={};NOMES.forEach(n=>som[n]=()=>toca(n));
+function voa(img,x,y,tam,quadros,opc,fim){
+  const e=document.createElement("img");e.src="img/"+img+".webp";e.alt="";e.className="fx";
+  e.style.cssText=`width:${tam}px;left:${x-tam/2}px;top:${y-tam/2}px`;document.body.appendChild(e);
+  e.animate(quadros,{fill:"both",...opc}).onfinish=()=>{e.remove();fim&&fim()};
+}
+const centro=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+function estrelas(els){
+  som.estrelas();
+  els.forEach((el,j)=>{const [x,y]=centro(el);for(let k=0;k<3;k++){const a=Math.random()*6.28,d=40+Math.random()*70;
+    voa("estrela",x,y,14+Math.random()*16,[{transform:"scale(.2)",opacity:1},{transform:`translate(${Math.cos(a)*d*.7}px,${Math.sin(a)*d*.7}px) rotate(180deg) scale(1.2)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+30}px) rotate(320deg) scale(.4)`,opacity:0}],{duration:850,delay:j*60})}});
+}
+function moedasSobem(el){
+  const [x,y]=centro(el),[bx,by]=centro($("bolsa").firstElementChild),run=fase;pend+=10;
+  for(let k=0;k<5;k++)voa("moeda",x+(k-2)*22,y,30,[{transform:"scale(.4)"},{transform:`translate(${(k-2)*14}px,-30px) scale(1.2)`,offset:.3},{transform:`translate(${bx-x-(k-2)*22}px,${by-y}px) scale(.8)`}],{duration:800,delay:250+k*130,easing:"ease-in"},()=>{if(fase!=run)return;pend=Math.max(0,pend-2);som.moeda();$("moedas").textContent=moedas-pend;anim($("bolsa"))});
+}
+function acende(i){const b=cards[i][fase.c];b.classList.remove("laser","pop");void b.offsetWidth;b.classList.add("laser");som.laser()}
+const base={nome:"Beberibe e Ceará",v:"JANGADA",c:2,vd:"Barco a vela dos pescadores do Ceará",w:[
+["CAJUEIRO","Árvore que dá caju"],
+["PRAIEIRO","Quem vive na beira da praia"],
+["CANOEIRO","Quem conduz uma canoa"],
+["LAGOSTAS","Crustáceos pescados no litoral"],
+["TRAPICHE","Ponte de madeira onde os barcos encostam"],
+["CADEIRAS","Vão para a calçada na hora da conversa"],
+["PRAINHAS","Pequenas faixas de areia à beira-mar"]]};
+const fases=[base,...[{"nome": "Morro Branco", "v": "MIRANTE", "c": 2, "vd": "Lugar alto para apreciar a vista", "w": [["CAMINHOS", "Trilhas por onde a gente anda"], ["PAISAGEM", "Tudo o que a vista alcança"], ["GARRAFAS", "Nelas os artistas desenham com areia colorida"], ["AMARELOS", "Tons da areia que lembram o sol"], ["PINTURAS", "Obras feitas com pincel e tinta"], ["ARTISTAS", "Quem cria obras de arte"], ["ARENITOS", "Rochas formadas por grãos de areia"]]}, {"nome": "Falésias", "v": "CORES", "c": 2, "vd": "É o que as areias das falésias têm de sobra", "w": [["ROCHEDOS", "Grandes pedras"], ["PROFUNDO", "Assim é o mar onde não dá pé"], ["BARRANCO", "Paredão alto de terra"], ["ABERTURA", "Fenda ou entrada na rocha"], ["PASSEIOS", "Voltas para conhecer um lugar"]]}, {"nome": "Rendeiras", "v": "BILROS", "c": 2, "vd": "Pecinhas de madeira usadas para fazer renda", "w": [["SOBRINHA", "Filha da irmã, que pode aprender a fazer renda"], ["CAIXINHA", "Onde se guardam linhas e agulhas"], ["MULHERES", "A maioria de quem faz renda"], ["BORDADOS", "Enfeites feitos com agulha e linha no tecido"], ["CROCHETE", "Trabalho de linha feito com agulha de gancho"], ["VESTIDOS", "Roupas que podem ser feitas de renda"]]}, {"nome": "Pesca", "v": "ANZOL", "c": 2, "vd": "Gancho que prende o peixe", "w": [["PRAIANOS", "Quem vive na praia"], ["VENTANIA", "Vento muito forte"], ["VAZANTES", "Períodos em que a maré baixa"], ["PROEIROS", "Quem vai na frente da embarcação"], ["CALMARIA", "Mar quieto, sem vento"]]}, {"nome": "Folclore", "v": "LENDA", "c": 2, "vd": "História contada de geração em geração", "w": [["CALUNGAS", "Bonecas do maracatu"], ["CRENDICE", "Crença popular sem prova"], ["SANFONAS", "Instrumentos que abrem e fecham no forró"], ["PADRINHO", "Pode ser de batismo ou de fogueira"], ["CHARADAS", "Adivinhas para decifrar"]]}, {"nome": "Lagoa", "v": "LAGOA", "c": 2, "vd": "Água parada cercada de terra", "w": [["PALMEIRA", "Árvore alta de folhas compridas"], ["GRAMADOS", "Chãos cobertos de grama"], ["LAGARTOS", "Répteis que gostam de tomar sol"], ["BROMELIA", "Planta que junta água entre as folhas"], ["PIABINHA", "Peixinho de água doce"]]}, {"nome": "Dunas", "v": "DUNA", "c": 2, "vd": "Monte de areia feito pelo vento", "w": [["PEDREGAL", "Lugar cheio de pedras"], ["AQUECIDA", "Assim fica a areia ao sol"], ["MONTINHO", "Pequeno monte"], ["BRANCURA", "Qualidade do que é muito branco"]]}, {"nome": "Forró", "v": "FORRO", "c": 2, "vd": "Ritmo dançado nas festas do Nordeste", "w": [["SAFRINHA", "Colheita pequena"], ["BROINHAS", "Bolinhos de milho das festas"], ["BARRACAS", "Onde se vendem comidas na festa"], ["PARCEIRO", "Quem faz par na dança"], ["TROVADOR", "Poeta que faz versos cantados"]]}, {"nome": "Tartarugas", "v": "MAR", "c": 2, "vd": "Casa das tartarugas marinhas", "w": [["LIMPEZAS", "Mutirões que tiram o lixo da praia"], ["PLANETAS", "A Terra e Marte são"], ["CORRIDAS", "Disputas para ver quem chega primeiro"]]}]];
+let feitas=[];try{feitas=JSON.parse(localStorage.getItem("trilha-feitas"))||[]}catch(e){}
+function mapa(){$("lm").textContent="";const P=[[378,1111],[480,962],[551,816],[428,684],[442,550],[495,395],[372,331],[250,278],[218,160],[362,65]];
+fases.forEach((f,i)=>{const b=document.createElement("button"),ok=feitas.includes(f.nome);b.className="fz"+(f.nome==fase.nome?" atual":"");b.style.left=P[i][0]/7.68+"%";b.style.top=P[i][1]/13.76+"%";b.setAttribute("aria-label",(i+1)+". "+f.nome+(ok?" (concluída)":""));b.innerHTML=(ok?'<img src="img/estrela.webp" alt="">':"")+"<b>"+(i+1)+"</b><span></span>";b.lastChild.textContent=f.nome;b.onclick=()=>{$("mp").hidden=true;if(f.nome!=fase.nome||done.every(Boolean))start(f)};$("lm").appendChild(b)});$("mp").hidden=false}
+const FIGS=[["CAJUEIRO","Cajueiro",1],["PRAIEIRO","Praieiro",1],["CANOEIRO","Canoeiro",1],["LAGOSTAS","Lagostas",1],["TRAPICHE","Trapiche",1],["CADEIRAS","Cadeiras na calçada",1],["PRAINHAS","Prainhas",1],["JANGADA","Jangada",1]];
+let figs=[];try{figs=JSON.parse(localStorage.getItem("trilha-figs"))||[]}catch(e){}
+function ganha(p){if(figs.includes(p))return;figs.push(p);try{localStorage.setItem("trilha-figs",JSON.stringify(figs))}catch(e){}conta()}
+function conta(){$("qt").textContent="("+figs.length+"/8)"}
+function album(){$("la").textContent="";FIGS.forEach(([p,nome,arte],i)=>{const b=document.createElement("button"),ok=figs.includes(p),src="img/fig-"+p.toLowerCase()+".webp";b.className="fg"+(ok?" ok":"");
+  b.innerHTML=ok&&arte?'<img alt="">':ok?"<em>Conquistada!<br>Arte a caminho</em>":'<em><img src="img/cadeado.webp" alt="bloqueada">'+(i<7?"Acerte a palavra":"Complete a fase 1")+"</em>";
+  if(ok&&arte){b.firstChild.src=src;b.onclick=()=>{$("zi").src=src;$("zm").hidden=false}}
+  const t=document.createElement("span");t.textContent=(i+1)+". "+(ok?nome:"?");b.appendChild(t);$("la").appendChild(b)});$("capa").hidden=false;$("pag").hidden=true;$("al").hidden=false}
+const seguinte=()=>fases[(fases.findIndex(f=>f.nome==fase.nome)+1)%fases.length];
+const norm=s=>s.normalize("NFD").replace(/[^A-Za-z]/g,"").toUpperCase();
+let fase=base,val,done,sel,pos,moedas,extra;
+const save=()=>{try{localStorage.setItem("trilha3",JSON.stringify({fase,val,done,sel,pos,moedas,extra}))}catch(e){}};
+function start(f){pend=0;fase=f;val=f.w.map(w=>Array(w[0].length).fill(""));done=f.w.map(()=>false);extra={};sel=0;pos=0;moedas=100;$("fim").hidden=true;build()}
+let cards;
+const hide=new Set();
+function build(){
+  const n=fase.w[0][0].length;
+  $("titulo").textContent=fase.nome;$("g").textContent="";hide.clear();
+  cards=fase.w.map((w,i)=>{
+    const row=document.createElement("div");row.className="r";$("g").appendChild(row);
+    return [...w[0]].map((_,j)=>{const b=document.createElement("button");b.className="k"+(fase.v&&j==fase.c?" sec":"");b.onclick=()=>{sel=i;pos=j;draw()};row.appendChild(b);return b});
+  });
+  $("vd").textContent=fase.v?"Coluna rosa: "+(fase.vd||"palavra escondida"):"";
+  $("sw").textContent=fase.v?"Na vertical: "+fase.v:"";
+  $("jg").hidden=fase.v!="JANGADA";
+  draw();fit();
+}
+function fit(){
+  const n=fase.w[0][0].length,linhas=fase.w.length,B=document.body;
+  const fora=[document.querySelector("header"),$("vd"),$("d"),$("t"),$("h"),$("aviso")].reduce((t,e)=>{const c=getComputedStyle(e);return t+e.offsetHeight+parseFloat(c.marginTop)+parseFloat(c.marginBottom)},0);
+  const livre=innerHeight-fora-8-8-36-4;
+  const h=Math.max(16,Math.min(52,Math.floor(livre/linhas)-2));
+  const c=Math.min(46,Math.floor((Math.min(innerWidth,520)-52-3*n)/n),Math.floor(h*1.15));
+  B.style.setProperty("--c",c+"px");B.style.setProperty("--h",Math.min(h,Math.round(c*1.2))+"px");
+  $("g").style.maxHeight=Math.max(80,livre+36)+"px";
+}
+const solved=()=>done.filter(Boolean).length;
+function glyph(el,c){if(el.dataset.c===c)return;el.dataset.c=c;el.textContent="";if(c){const m=el.appendChild(document.createElement("img"));m.src="img/"+c+".webp";m.alt=c}}
+function draw(){
+  cards.forEach((r,i)=>r.forEach((b,j)=>{glyph(b,hide.has(i+","+j)?"":val[i][j]);b.classList.toggle("done",done[i]);b.classList.toggle("sel",i==sel&&!done[i]);b.classList.toggle("cur",i==sel&&j==pos&&!done[i]);b.setAttribute("aria-label",val[i][j]||"card vazio")}));
+  const w=fase.w[sel],G=$("g"),row=cards[sel][0].parentNode;
+  if(row.offsetTop<G.scrollTop||row.offsetTop+row.offsetHeight>G.scrollTop+G.clientHeight)G.scrollTop=row.offsetTop-G.clientHeight/3;
+  $("dica").textContent=(done[sel]?"✅ ":"")+w[1]+(extra[sel]?" — começa com "+w[0][0]+" e termina com "+w[0].at(-1):"");
+  $("moedas").textContent=moedas-pend;
+  document.querySelectorAll("#h button").forEach((b,i)=>{const locked=solved()<i*2;b.classList.toggle("lock",locked);b.disabled=locked||done[sel]||moedas<H[i][2]||(i==3&&!!extra[sel]);b.lastChild.innerHTML=locked?'<img src="img/cadeado.webp" alt="bloqueado"> '+i*2+" acertos":'<img src="img/moeda.webp" alt="moedas"> '+H[i][2]});
+  save();
+}
+function anim(b){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+function fly(from,to,c,delay,end){
+  const G=$("g").getBoundingClientRect(),a=from.getBoundingClientRect(),z=to.getBoundingClientRect();
+  if(z.bottom>G.bottom||z.top<G.top){setTimeout(end,delay+500);return}
+  setTimeout(()=>{const f=document.createElement("div");f.className="fly";glyph(f,c);
+    f.style.cssText=`left:${z.left}px;top:${z.top}px;width:${z.width}px;height:${z.height}px`;document.body.appendChild(f);
+    f.animate([{transform:`translate(${a.left-z.left}px,${a.top-z.top}px)`},{transform:`translate(${(a.left-z.left)/2}px,${(a.top-z.top)/2}px) scale(1.4)`},{transform:"none"}],{duration:600,easing:"ease-in-out"}).onfinish=()=>{f.remove();end()}},delay);
+}
+function spread(i){
+  const word=fase.w[i][0],opts=[];
+  fase.w.forEach((w,k)=>{if(!done[k])[...w[0]].forEach((c,j)=>{if(!val[k][j]&&word.includes(c)){const from=word[j]==c?j:word.indexOf(c);opts.push({k,j,c,from,p:(word[j]==c?0:1)+Math.random()/2+Math.abs(k-i)/20})}})});
+  opts.sort((a,b)=>a.p-b.p);
+  const used=new Set(),rows=new Set(),pick=[];
+  for(const o of opts){if(pick.length==3)break;if(used.has(o.from)||rows.has(o.k))continue;used.add(o.from);rows.add(o.k);pick.push(o)}
+  const run=fase;
+  pick.forEach((o,n)=>{val[o.k][o.j]=o.c;hide.add(o.k+","+o.j);fly(cards[i][o.from],cards[o.k][o.j],o.c,500+n*150,()=>{hide.delete(o.k+","+o.j);if(fase!=run)return;anim(cards[o.k][o.j]);draw();check(o.k)})});
+  save();
+}
+function check(i){
+  if(done[i]||val[i].includes(""))return;
+  if(val[i].join("")!=fase.w[i][0]){cards[i].forEach(b=>{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad")});som.erro();return}
+  done[i]=true;moedas+=10;if(fase.nome==base.nome)ganha(fase.w[i][0]);cards[i].forEach((b,j)=>setTimeout(()=>anim(b),j*60));
+  spread(i);draw();
+  const run=fase;estrelas(cards[i]);moedasSobem(cards[i][Math.floor(cards[i].length/2)]);
+  if(fase.v)setTimeout(()=>{if(fase==run)acende(i)},700);
+  if(done.every(Boolean)){
+    if(fase.nome==base.nome)ganha("JANGADA");
+    if(!feitas.includes(fase.nome)){feitas.push(fase.nome);try{localStorage.setItem("trilha-feitas",JSON.stringify(feitas))}catch(e){}}
+    const fim=()=>{if(fase!=run)return;$("fim").hidden=false;som.vitoria()};
+    if(!fase.v)setTimeout(fim,1800);
+    else setTimeout(()=>{if(fase!=run)return;$("g").scrollTop=0;fase.w.forEach((_,k)=>setTimeout(()=>{if(fase!=run)return;acende(k);estrelas([cards[k][fase.c]])},k*330));setTimeout(fim,fase.w.length*330+900)},1900);
+  }
+  else setTimeout(()=>{if(done[sel])go(1)},1500);
+}
+function go(d){const n=fase.w.length;for(let k=1;k<=n;k++){const i=(sel+d*k+n*k)%n;if(!done[i]){sel=i;break}}pos=Math.max(0,val[sel].indexOf(""));draw()}
+function type(c,key){
+  if(done[sel]||!$("pm").hidden||!$("cf").hidden||!$("mp").hidden||!$("al").hidden)return;
+  const v=val[sel];
+  if(c=="⌫"){if(!v[pos]&&pos>0)pos--;v[pos]="";draw();return}
+  const i=sel,b=cards[i][pos];v[pos]=c;som.tecla();
+  if(key){const a=key.getBoundingClientRect(),z=b.getBoundingClientRect(),g=document.createElement("div");glyph(g,c);g.className="fly";
+    g.style.cssText=`position:fixed;left:${z.left}px;top:${z.top}px;width:${z.width}px;height:${z.height}px`;document.body.appendChild(g);
+    g.animate([{transform:`translate(${a.left-z.left}px,${a.top-z.top}px)`},{transform:"none"}],{duration:220}).onfinish=()=>g.remove()}
+  if(pos<v.length-1)pos++;
+  draw();check(i);
+}
+function reveal(idx){const w=fase.w[sel][0];idx.forEach(j=>{val[sel][j]=w[j];anim(cards[sel][j])})}
+const wrong=()=>[...fase.w[sel][0]].map((c,j)=>val[sel][j]==c?-1:j).filter(j=>j>=0);
+const H=[["tartaruga","1 letra",10,()=>reveal(wrong().slice(0,1))],["caranguejo","3 letras",25,()=>reveal(wrong().sort(()=>Math.random()-.5).slice(0,3))],["golfinho","Vogais",20,()=>reveal(wrong().filter(j=>"AEIOU".includes(fase.w[sel][0][j])))],["papagaio","Outra dica",15,()=>{extra[sel]=true}]];
+H.forEach(([e,n,c,f],i)=>{const b=document.createElement("button");b.innerHTML=`<img class="m2" src="img/${e}.webp" alt="">${n}<br><small></small>`;b.onclick=()=>{const s=sel;if(i==2&&!wrong().some(j=>"AEIOU".includes(fase.w[s][0][j])))return;moedas-=c;f();draw();check(s)};$("h").appendChild(b)});
+["QWERTYUIOP","ASDFGHJKL","ZXCVBNM⌫"].forEach(r=>{const l=document.createElement("div");[...r].forEach(c=>{const b=document.createElement("button");if(c=="⌫"){b.className="del";b.setAttribute("aria-label","apagar")}else glyph(b,c);b.onclick=()=>type(c,c=="⌫"?null:b);l.appendChild(b)});$("t").appendChild(l)});
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||!$("pm").hidden)return;if(e.key=="Backspace"){e.preventDefault();type("⌫")}else if(e.key.length==1&&norm(e.key))type(norm(e.key))});
+$("som").onclick=()=>$("cf").hidden=false;
+$("fcf").onclick=()=>$("cf").hidden=true;
+$("bm").onclick=()=>{cfg.mus=!cfg.mus;aplica()};
+$("be").onclick=()=>{cfg.ef=!cfg.ef;aplica();som.moeda()};
+$("vm").value=cfg.vm;$("ve").value=cfg.ve;
+$("vm").oninput=e=>{cfg.vm=+e.target.value;aplica()};
+$("ve").oninput=e=>{cfg.ve=+e.target.value;aplica()};
+$("ve").onchange=()=>som.moeda();
+aplica();
+$("ant").onclick=()=>go(-1);$("prox").onclick=()=>go(1);
+$("abre").onclick=mapa;$("fmp").onclick=()=>$("mp").hidden=true;
+$("seg").onclick=()=>start(seguinte());
+$("aviso").onclick=album;$("fal").onclick=()=>$("al").hidden=true;$("abrir").onclick=()=>{$("capa").hidden=true;$("pag").hidden=false};$("capa").onclick=e=>{if(e.target.id=="capa")$("al").hidden=true};$("zm").onclick=()=>$("zm").hidden=true;
+$("rep").onclick=()=>start(fase);
+$("prof").onclick=()=>{$("erro").textContent="";$("pm").hidden=false};
+$("fecha").onclick=()=>$("pm").hidden=true;
+$("orig").onclick=()=>{$("pm").hidden=true;start(base)};
+$("f").onsubmit=e=>{e.preventDefault();
+  const list=$("lista").value.split("\n").filter(l=>l.trim()).map(l=>{const [a,...b]=l.split("=");return [norm(a),b.join("=").trim()]});
+  const err=m=>$("erro").textContent=m;
+  if(list.length<3||list.length>20)return err("Escreva de 3 a 20 linhas.");
+  if(list.some(([w,d])=>!w||!d))return err("Cada linha precisa de uma palavra, o sinal = e a dica.");
+  const n=list[0][0].length,wrongLen=list.filter(([w])=>w.length!=n).map(([w])=>w+" ("+w.length+")");
+  if(n<4||n>10)return err("Use palavras de 4 a 10 letras.");
+  if(wrongLen.length)return err("A primeira palavra tem "+n+" letras. Ajuste: "+wrongLen.join(", "));
+  const nome=$("nome").value.trim(),v=norm($("vert").value);
+  if(!v){$("pm").hidden=true;return start({nome,w:list})}
+  for(let c=0;c<n;c++){
+    const used=new Set(),pick=[];
+    const fit=i=>i==v.length||list.some((r,k)=>{if(used.has(k)||r[0][c]!=v[i])return false;used.add(k);pick[i]=r;if(fit(i+1))return true;used.delete(k);return false});
+    if(fit(0)){$("pm").hidden=true;return start({nome,v,c,w:pick})}
+  }
+  err("Não encaixou. Para cada letra de "+v+" preciso de uma palavra diferente com essa letra na mesma posição.");
+};
+let s;try{s=JSON.parse(localStorage.getItem("trilha3"))}catch(e){}
+if(s&&s.fase){({fase,val,done,sel,pos,moedas,extra}=s);build();if(done.every(Boolean))$("fim").hidden=false}else start(base);
+if(fase.nome==base.nome)done.forEach((d,i)=>{if(d)ganha(fase.w[i][0])});
+if(feitas.includes(base.nome))FIGS.forEach(f=>ganha(f[0]));
+conta();
+addEventListener("resize",fit);addEventListener("load",fit);
+</script></body></html>
