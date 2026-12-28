@@ -1,5 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-192.png">
+<link rel="icon" href="app-192.png">
+<meta name="theme-color" content="#2a1b63">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trilha">
+<script src="baixar-app.js"></script>
 <title>Trilha das Palavras</title>
 <meta name="claude:search" content="Jogo de palavras empilhadas em português, no estilo CodyCross: todas as palavras têm o mesmo tamanho e cada acerto envia letras para as outras linhas. Tem quatro ajudantes, moedas e um modo professor para criar fases com palavras e dicas próprias.">
 <style>
@@ -117,7 +124,16 @@ button#aviso{border:2px solid #ffd35a66;font-family:inherit;cursor:pointer;paddi
 #capa h2{position:absolute;top:7%;left:0;right:0;margin:0;color:#2b1466;font-size:2rem;line-height:1.1;text-align:center;text-shadow:0 2px 0 #fff}
 #capa .big{position:absolute;top:25%;left:50%;transform:translateX(-50%);white-space:nowrap}
 #zm{z-index:30}#zi{max-width:100%;max-height:92dvh;border-radius:14px}
-</style></head><body>
+</style><style>/* celular deitado: cruzadinha à esquerda, dica e teclado à direita */
+@media (orientation:landscape) and (max-height:520px){
+body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;column-gap:10px;align-content:start;justify-items:center}
+body>header{grid-column:1/-1;grid-row:1;max-width:720px}
+#vd{grid-column:1;grid-row:2}#g{grid-column:1;grid-row:3/7;align-self:start}
+#d{grid-column:2;grid-row:2/4;align-self:start}#t{grid-column:2;grid-row:4}#h{grid-column:2;grid-row:5;align-self:start}#aviso{grid-column:2;grid-row:6}
+#t button{height:clamp(30px,10vh,42px)}#h img{height:clamp(20px,8vh,32px)}
+}
+</style>
+</head><body>
 <header><button class="p" id="prof"><img src="img/coruja.webp" alt="">Professor</button><b id="abre" role="button" tabindex="0" aria-label="abrir o mapa"><img src="img/icone.webp" alt=""><span id="titulo"></span><small>🗺️</small></b><button class="p" id="som" aria-label="som e volume">🔊</button><span class="p" id="bolsa" aria-label="moedas"><img src="img/moeda.webp" alt=""><span id="moedas"></span></span></header>
 <p id="vd"></p>
 <div id="g"></div>
@@ -231,9 +247,10 @@ function build(){
 function fit(){
   const n=fase.w[0][0].length,linhas=fase.w.length,B=document.body;
   const fora=[document.querySelector("header"),$("vd"),$("d"),$("t"),$("h"),$("aviso")].reduce((t,e)=>{const c=getComputedStyle(e);return t+e.offsetHeight+parseFloat(c.marginTop)+parseFloat(c.marginBottom)},0);
-  const livre=innerHeight-fora-8-8-36-4;
+  const deitado=matchMedia("(orientation:landscape) and (max-height:520px)").matches;
+  const livre=deitado?innerHeight-document.querySelector("header").offsetHeight-$("vd").offsetHeight-52:innerHeight-fora-8-8-36-4;
   const h=Math.max(16,Math.min(52,Math.floor(livre/linhas)-2));
-  const c=Math.min(46,Math.floor((Math.min(innerWidth,520)-52-3*n)/n),Math.floor(h*1.15));
+  const c=Math.min(46,Math.floor((Math.min(deitado?innerWidth/2:innerWidth,520)-52-3*n)/n),Math.floor(h*1.15));
   B.style.setProperty("--c",c+"px");B.style.setProperty("--h",Math.min(h,Math.round(c*1.2))+"px");
   $("g").style.maxHeight=Math.max(80,livre+36)+"px";
 }
