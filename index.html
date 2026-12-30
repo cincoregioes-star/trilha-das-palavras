@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Trilha">
 <script src="baixar-app.js"></script>
 <title>Trilha das Palavras</title>
-<meta name="claude:search" content="Jogo de palavras empilhadas em português, no estilo CodyCross: todas as palavras têm o mesmo tamanho e cada acerto envia letras para as outras linhas. Tem quatro ajudantes, moedas e um modo professor para criar fases com palavras e dicas próprias.">
+<meta name="claude:search" content="Jogo de palavras empilhadas em português: todas as palavras têm o mesmo tamanho e cada acerto envia letras para as outras linhas. Tem quatro ajudantes, moedas e um modo professor para criar fases com palavras e dicas próprias.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -141,7 +141,7 @@ body>header{grid-column:1/-1;grid-row:1;max-width:720px}
 <div id="d"><button id="ant" aria-label="dica anterior"><img src="img/seta.webp" alt=""></button><p id="dica" aria-live="polite"></p><button id="prox" aria-label="próxima dica"><img src="img/seta.webp" alt=""></button></div>
 <div id="t"></div>
 <button id="aviso">📒 Álbum de figurinhas <span id="qt"></span></button>
-<div class="m" id="cf" hidden><section><h2>Som</h2><h3>Música de fundo</h3><button class="big" id="bm"></button><input type="range" id="vm" min="0" max="100" aria-label="volume da música"><h3>Efeitos</h3><button class="big" id="be"></button><input type="range" id="ve" min="0" max="100" aria-label="volume dos efeitos"><div id="creditos-audio" style="font-size:12px;color:#d9d2ff;text-align:center;padding:10px 14px;margin:12px 0;border-top:1px solid #ffffff33">Faixa: <strong>Brisa das Letras</strong> — Trilha sonora: gerada por IA (assistência de áudio) — curadoria e integração: Carlos Tavares.</div>
+<div class="m" id="cf" hidden><section><h2>Som</h2><h3>Música de fundo</h3><button class="big" id="bm"></button><input type="range" id="vm" min="0" max="100" aria-label="volume da música"><h3>Efeitos</h3><button class="big" id="be"></button><input type="range" id="ve" min="0" max="100" aria-label="volume dos efeitos"><div id="creditos-audio" style="font-size:12px;color:#d9d2ff;text-align:center;padding:10px 14px;margin:12px 0;border-top:1px solid #ffffff33">Criador: Prof. Carlos Tavares</div>
 <button class="big" id="fcf">Fechar</button></section></div>
 <div class="m" id="fim" hidden><section><div class="premio"><img src="img/trofeu.webp" alt=""><img src="img/jangada.webp" alt="" id="jg"></div><h2>Fase completa!</h2><p>Você acertou todas as palavras.</p><h2 id="sw"></h2><p style="color:#ffd35a;font-weight:700;margin:6px 0">📒 Em breve: o álbum de figurinhas vai evoluir!</p><button class="big" id="seg">Próxima fase</button> <button class="big" id="rep">Jogar de novo</button></section></div>
 <div class="m" id="mp" hidden><div id="lm" role="dialog" aria-label="Mapa das fases"></div><button class="p" id="fmp" aria-label="fechar o mapa">✕</button></div>
